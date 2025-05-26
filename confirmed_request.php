@@ -1,0 +1,477 @@
+<?php
+session_start();
+include('session/sessioncheck.php');
+
+include 'php/connection.php';
+
+$user_id = $_SESSION['user_id'];
+
+$stmt = $conn->prepare("SELECT profile FROM user_tbl WHERE user_id = ?");
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$stmt->bind_result($profile_picture);
+$stmt->fetch();
+$stmt->close();
+?>
+
+<?php include 'includes/head.php'; ?>
+<title> Facility Booking Information | Hostel Management </title>
+
+<body>
+    <?php include 'includes/sidebar.php'; ?>
+    <div id="main-content">
+        <?php include 'includes/header.php'; ?>
+
+        <main>
+            <div class="box-container-title">
+                <span style="font-size: 24px; font-weight: bold;">Reservation Request</span>
+            </div>
+            <div class="four-box-container"
+                style="cursor: default; color: #8b8b8b; font-weight: 500; font-size: 14.5px;">
+                This section displays all confirmed guest requests.
+            </div>
+            <div class="tab-container">
+                <a href="confirmed_request.php">
+                    <div class="tab active" id="roomInfoTab">
+                        Confirmed
+                    </div>
+                </a>
+                <a href="room_request.php">
+                    <div class="tab" id="facilityInfoTab">
+                        Pending
+                    </div>
+                </a>
+                <a href="cancel.php">
+                    <div class="tab" id="facilityInfoTab">
+                        Cancel
+                    </div>
+                </a>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search..." onkeyup="searchTable()">
+                </div>
+                <div class="breadcrumb" style="font-size: 14.5px;">
+                    <a class="active" href="confirmed_request.php" style="color: #0175FE">Verification</a>
+                    <i class='bx bx-chevron-right'></i>
+                    <span style="cursor: default; color: #5C5C5C">Reservation Request</span>
+                </div>
+            </div>
+            <div class="box-info-container">
+                <div class="horizontal-box" style="width: 100%; margin-top: -15px;">
+                    <table id="bookingTable">
+                        <thead>
+                            <tr>
+                                <th style="text-align: center;">Guest Name</th>
+                                <th style="text-align: center;">Email Address</th>
+                                <th style="text-align: center;">Booking Details</th>
+                                <th style="text-align: center;">Date</th>
+                                <th style="text-align: center;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php
+                            $sql = "SELECT room_id, roomnumber, fullname, email, roomtype, checkin FROM room_reservation WHERE reservation_status='1'";
+                            $result = $conn->query($sql);
+                            $status = "• Confirmed";
+                            if ($result->num_rows > 0) {
+                                while ($row = $result->fetch_assoc()) {
+                                    echo "<tr>";
+                                    echo "<td>" . htmlspecialchars($row['fullname']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($row['email']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($row['roomtype']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($row['checkin']) . "</td>";
+                                    echo "<td style = 'color: #03A200; font-weight: bold;'>" . htmlspecialchars($status) . "</td>";
+                                    echo "</tr>";
+                                }
+                            } else {
+                                echo "<tr class='del-mes'><td colspan='6'>No bookings found</td></tr>";
+                            }
+                            ?>
+                        </tbody>
+
+                        <tbody>
+                            <?php
+                            $sql = "SELECT facility_id, fullname, email, facilityname, checkin FROM facility_reservation WHERE reservation_status='1'";
+                            $result = $conn->query($sql);
+                            $status = "• Confirmed";
+                            if ($result->num_rows > 0) {
+                                while ($row = $result->fetch_assoc()) {
+                                    echo "<tr>";
+                                    echo "<td>" . htmlspecialchars($row['fullname']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($row['email']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($row['facilityname']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($row['checkin']) . "</td>";
+                                    echo "<td style = 'color: #03A200; font-weight: bold;'>" . htmlspecialchars($status) . "</td>";
+                                    echo "</tr>";
+                                }
+                            } else {
+                                echo "<tr class='del-mes'><td colspan='6'>No bookings found</td></tr>";
+                            }
+                            ?>
+                        </tbody>
+                    </table>
+                    <div id="noResults">No Results Found</div>
+                </div>
+            </div>
+            <div class="pagination-controls">
+                <button id="prevPage" onclick="changePage(-1)">Previous</button>
+                <span id="pageInfo">Page <span id="currentPage">1</span> of <span id="totalPages">1</span></span>
+                <button id="nextPage" onclick="changePage(1)">Next</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.js"
+        integrity="sha512-8Z5++K1rB3U+USaLKG6oO8uWWBhdYsM3hmdirnOEWp8h2B1aOikj5zBzlXs8QOrvY9OxEnD2QDkbSKKpfqcIWw=="
+        crossorigin="anonymous"></script>
+    <script src="assets/js/experiment.js"></script>
+    <script src="assets/js/roombooking.js"></script>
+
+    <script>
+        let currentPage = 1;
+        const rowsPerPage = 10;
+
+        function updatePagination() {
+            const table = document.getElementById('bookingTable');
+            const tbody = table.getElementsByTagName('tbody')[0];
+            const rows = Array.from(tbody.getElementsByTagName('tr'));
+
+            // Filter only visible rows (not filtered out by search)
+            const visibleRows = rows.filter(row => !row.classList.contains('filtered-out'));
+
+            // Calculate total pages
+            const totalPages = Math.ceil(visibleRows.length / rowsPerPage);
+
+            // Ensure current page is within bounds
+            if (currentPage > totalPages) {
+                currentPage = totalPages;
+            }
+
+            // Update page info
+            document.getElementById('currentPage').textContent = currentPage;
+            document.getElementById('totalPages').textContent = totalPages;
+
+            // Calculate start and end indices for current page
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const endIndex = Math.min(startIndex + rowsPerPage, visibleRows.length);
+
+            // Hide all rows first
+            rows.forEach(row => {
+                row.style.display = 'none';
+            });
+
+            // Show only rows for current page
+            visibleRows.slice(startIndex, endIndex).forEach(row => {
+                row.style.display = '';
+            });
+
+            // Update button states
+            document.getElementById('prevPage').disabled = currentPage <= 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+
+            // Show/hide no results message
+            const noResults = document.getElementById('noResults');
+            noResults.style.display = visibleRows.length === 0 ? 'block' : 'none';
+        }
+
+        function changePage(delta) {
+            const table = document.getElementById('bookingTable');
+            const tbody = table.getElementsByTagName('tbody')[0];
+            const visibleRows = Array.from(tbody.getElementsByTagName('tr'))
+                .filter(row => !row.classList.contains('filtered-out'));
+
+            const totalPages = Math.ceil(visibleRows.length / rowsPerPage);
+            const newPage = currentPage + delta;
+
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                updatePagination();
+            }
+        }
+
+        function searchTable() {
+            const input = document.getElementById("searchInput");
+            const filter = input.value.toLowerCase();
+            const table = document.getElementById("bookingTable");
+            const tbody = table.getElementsByTagName('tbody')[0];
+            const rows = tbody.getElementsByTagName("tr");
+            let found = false;
+
+            for (let row of rows) {
+                const cells = row.getElementsByTagName("td");
+                let rowMatch = false;
+
+                for (let cell of cells) {
+                    if (cell) {
+                        const text = cell.textContent || cell.innerText;
+                        if (text.toLowerCase().indexOf(filter) > -1) {
+                            rowMatch = true;
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (rowMatch) {
+                    row.classList.remove('filtered-out');
+                } else {
+                    row.classList.add('filtered-out');
+                }
+            }
+
+            // Reset to first page after search
+            currentPage = 1;
+            updatePagination();
+        }
+
+        // Initialize pagination when document loads
+        document.addEventListener('DOMContentLoaded', () => {
+            updatePagination();
+
+            // Add event listeners for pagination buttons
+            document.getElementById('prevPage').addEventListener('click', () => {
+                changePage(-1);
+            });
+
+            document.getElementById('nextPage').addEventListener('click', () => {
+                changePage(1);
+            });
+
+            // Add event listener for search
+            document.getElementById('searchInput').addEventListener('keyup', searchTable);
+        });
+
+        // Add CSS for filtered-out class
+        const style = document.createElement('style');
+        style.textContent = `
+    .filtered-out {
+        display: none !important;
+    }
+    
+    #bookingTable tr {
+        transition: display 0.3s ease;
+    }
+`;
+        document.head.appendChild(style);
+    </script>
+
+    <script>
+        function searchTable() {
+            var input, filter, table, tr, tdName, tdRoom, i, txtValueName, txtValueRoom;
+            input = document.getElementById("searchInput");
+            filter = input.value.toUpperCase();
+            table = document.getElementById("bookingTable");
+            tr = table.getElementsByTagName("tr");
+            var noResults = document.getElementById("noResults");
+            var resultsFound = false;
+
+            for (i = 1; i < tr.length; i++) { // Start from 1 to skip the header row
+                tdRoom = tr[i].getElementsByTagName("td")[1];
+                tdName = tr[i].getElementsByTagName("td")[2];
+                if (tdRoom && tdName) {
+                    txtValueRoom = tdRoom.textContent || tdRoom.innerText;
+                    txtValueName = tdName.textContent || tdName.innerText;
+                    if (txtValueRoom.toUpperCase().indexOf(filter) > -1 || txtValueName.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                        resultsFound = true;
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+
+            if (resultsFound) {
+                noResults.style.display = "none";
+                table.style.display = "";
+            } else {
+                noResults.style.display = "block";
+                table.style.display = "none";
+            }
+        }
+
+        let sortColumn = 1;
+        let sortDirection = 1;
+
+        function sortTable(columnIndex) {
+            const table = document.getElementById("bookingTable");
+            const tbody = table.getElementsByTagName("tbody")[0];
+            const rows = Array.from(tbody.getElementsByTagName("tr"));
+
+            if (sortColumn === columnIndex) {
+                sortDirection *= -1;
+            } else {
+                sortDirection = 1;
+            }
+            sortColumn = columnIndex;
+
+            rows.sort((a, b) => {
+                const aColText = a.getElementsByTagName("td")[columnIndex].textContent.trim();
+                const bColText = b.getElementsByTagName("td")[columnIndex].textContent.trim();
+
+                if (columnIndex === 0) {
+                    return sortDirection * (parseInt(aColText) - parseInt(bColText));
+                } else {
+                    return sortDirection * aColText.localeCompare(bColText);
+                }
+            });
+
+            rows.forEach(row => tbody.appendChild(row));
+
+            updateSortIcons(columnIndex);
+        }
+
+        function updateSortIcons(activeColumn) {
+            const sortIcons = document.querySelectorAll(".sort-icon");
+            sortIcons.forEach((icon, index) => {
+                if (index === activeColumn) {
+                    icon.textContent = sortDirection === 1 ? "\u25B2" : "\u25BC";
+                } else {
+                    icon.textContent = "\u25B2\u25BC";
+                }
+            });
+        }
+        sortTable(1); 
+    </script>
+
+</body>
+<style>
+    main {
+        position: relative;
+        left: 265px;
+        width: 82%;
+        transition: all 0.3s ease;
+        padding: 30px 30px;
+    }
+
+    .search-bar {
+        display: flex;
+        align-items: center;
+    }
+
+    .search-bar input[type="text"] {
+        padding: 12px 20px;
+        font-size: 12px;
+        border: 1px solid #ccc;
+        border-radius: 20px;
+        outline: none;
+        width: 300px;
+        margin-left: 15px;
+    }
+
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        float: right;
+        margin-left: 22%;
+        margin-bottom: 15px;
+    }
+
+    .horizontal-box {
+        border-radius: 5px;
+    }
+
+    .four-box-container {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        margin: 5px 0 20px 0;
+    }
+
+    .box-info-container {
+        margin: 14px 0 0 0;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .box-container-title {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .tab-container {
+        display: flex;
+        margin-left: 40px;
+        margin-top: 5px;
+        margin-bottom: 1px;
+    }
+
+    .tab-container .tab.active {
+        background-color: #01968F;
+        color: white;
+    }
+
+    .tab-container .tab {
+        padding: 12px 25px;
+        text-align: center;
+        cursor: pointer;
+        border: 1px solid transparent;
+        border-radius: 10px 10px 0 0;
+        margin-right: 10px;
+        transition: background-color 0.3s;
+        background-color: white;
+        font-size: 12px;
+        background-color: #1c2531;
+        color: white;
+        border-bottom: 1px solid white;
+        text-decoration: none;
+    }
+
+    .tab:hover {
+        background-color: #0175FE;
+        color: white;
+    }
+
+    #bookingTable th,
+    #bookingTable td {
+        text-align: center;
+    }
+
+    .del-mes td {
+        color: #ff0000;
+        font-weight: bold;
+    }
+
+    #bookingTable td {
+        font-size: 14px;
+        padding: 17px;
+    }
+
+    .pagination-controls {
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        gap: 15px;
+        margin: 20px 0;
+        padding: 10px;
+    }
+
+    .pagination-controls button {
+        padding: 8px 15px;
+        border: none;
+        border-radius: 4px;
+        background-color: #1c2531;
+        color: white;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    .pagination-controls button:hover:not(:disabled) {
+        background-color: #0175FE;
+    }
+
+    .pagination-controls button:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
+
+    .pagination-controls #pageInfo {
+        font-size: 14px;
+        color: #666;
+    }
+</style>
+
+</html>

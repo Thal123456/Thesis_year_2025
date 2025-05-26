@@ -1,0 +1,131 @@
+.settings-container {
+  display: flex;
+  width: 70%;
+  background-color: #ffffff; /* White background for the entire container */
+  margin: 0; /* Remove margin for full attachment */
+}
+
+.settings-content-container {
+  display: flex; /* Flexbox for sidebar and content alignment */
+  flex: 1; /* Allow to fill the remaining space */
+  padding: 0; /* Remove padding for full attachment */
+  margin-left: 190px;
+}
+
+.settings-container .sidebar {
+  width: 245px; /* Adjust as needed */
+  height: 73vh; /* Full height */
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: #263343;
+  padding: 0px 0; /* Keep vertical padding */
+  margin: 0; /* Remove margin to attach directly to main content */
+  margin-left: 285px;
+  margin-top: 100px;
+  border-radius: 10px;
+}
+
+.settings-container .sidebar ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.settings-container .sidebar ul li {
+  margin-top: 20px;
+  margin-bottom: 15px;
+}
+
+.settings-container .sidebar ul li a {
+  text-decoration: none;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  display: block;
+  padding: 10px 15px;
+  border-radius: 10px;
+  transition: background-color 0.3s ease;
+}
+
+.settings-container .sidebar ul li a:hover {
+  background-color: #3b4a5a;
+}
+
+.settings-container .content {
+  flex: 1;
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 10px;
+}
+
+.settings-form-container {
+  background-color: #ffffff; /* White background */
+  padding: 15px; /* Space inside the container */
+  margin-right: 260px;
+  border-radius: 10px; /* Rounded corners */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Optional: subtle shadow for depth */
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-form .form-group {
+  margin-bottom: 15px; /* Space between form groups */
+}
+
+.settings-form .form-group label {
+  display: flex;
+  margin-bottom: 5px; /* Space between label and input */
+  font-weight: bold;
+  align-items: center;
+}
+
+.settings-form .form-group input {
+  width: 100%; /* Full-width input fields */
+  padding: 10px;
+  border: 1px solid #ddd; /* Light border for input fields */
+  border-radius: 0px; /* Rounded corners for input fields */
+}
+
+.settings-form .button-container {
+  display: flex;
+  justify-content: flex-start; /* Align button to the left */
+  margin-top: 15px; /* Add some space above if needed */
+}
+
+.update-button {
+  background-color: #263343; /* Button color */
+  color: #ffffff; /* Button text color */
+  padding: 10px 20px; /* Space inside the button */
+  border: none;
+  border-radius: 5px; /* Rounded corners for button */
+  cursor: pointer; /* Pointer cursor on hover */
+  font-size: 16px;
+  transition: background-color 0.3s ease; /* Smooth transition on hover */
+  margin-left: 867px; /* Adjust this value to move the button closer to the left */
+}
+
+.update-button:hover {
+  background-color: #0056b3; /* Darker shade for hover */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .settings-container .sidebar {
+    width: 100%;
+    height: auto;
+  }
+}
+
+.settings-wrapper {
+  padding: 30px; /* Move the overall design 30 pixels down and to the right */
+}
+
+.settings-container {
+  display: flex;
+  width: 90%;
+  background-color: #ffffff; /* White background for the entire container */
+  margin: 0; /* Remove margin for full attachment */
+}
